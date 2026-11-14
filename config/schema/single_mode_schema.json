@@ -2,6 +2,7 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "required": [
+        "version",
         "hertz",
         "name",
         "api_key",
@@ -13,26 +14,51 @@
         "agent_actions"
     ],
     "properties": {
-        "hertz": {"type": "number"},
+        "version": {"type": "string"},
+        "hertz": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The frequency (in Hz) at which the control loop runs. Must be positive."
+        },
         "name": {"type": "string"},
         "api_key": {"type": "string"},
         "URID": {"type": "string"},
+        "use_sim": {"type": "boolean"},
+        "use_tracer": {
+            "description": "Enables OM1's LLM interaction tracer (writes traces/<date>.jsonl and feeds any in-process subscriber). Either a plain bool or an object with quality_scorer nested in it.",
+            "oneOf": [
+                {"type": "boolean"},
+                {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {"type": "boolean"},
+                        "quality_scorer": {
+                            "type": "object",
+                            "description": "Optional live conversation-quality scorer (language/sentiment/coherence), scraped as Prometheus metrics. Requires use_tracer.enabled.",
+                            "properties": {
+                                "enabled": {"type": "boolean"},
+                                "model": {"type": "string"},
+                                "base_url": {"type": "string"},
+                                "api_key": {"type": "string", "description": "Overrides the top-level api_key for this scorer. Falls back to the top-level api_key if unset."}
+                            }
+                        }
+                    }
+                }
+            ]
+        },
         "unitree_ethernet": {"type": "string"},
         "system_prompt_base": {"type": "string"},
         "system_governance": {"type": "string"},
         "system_prompt_examples": {"type": "string"},
-        "agent_inputs": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "required": ["type"],
-                "properties": {
-                    "type": {"type": "string"},
-                    "config": {"type": "object"}
-                }
+        "knowledge_base": {
+            "type": "object",
+            "description": "Optional knowledge base configuration for document retrieval.",
+            "properties": {
+                "knowledge_base_name": {"type": "string", "description": "Name of the knowledge base directory."},
+                "knowledge_base_root": {"type": "string", "description": "Root directory path for knowledge bases."}
             }
         },
-        "simulators": {
+        "agent_inputs": {
             "type": "array",
             "items": {
                 "type": "object",
@@ -74,8 +100,9 @@
                 }
             }
         },
-        "backgrounds": {
+        "agent_backgrounds": {
             "type": "array",
+            "description": "Mode-scoped background tasks. In a single-mode config these run for the synthesized default mode.",
             "items": {
                 "type": "object",
                 "required": ["type"],
@@ -83,6 +110,29 @@
                     "type": {"type": "string"},
                     "config": {"type": "object"}
                 }
+            }
+        },
+        "global_backgrounds": {
+            "type": "array",
+            "description": "System-wide background tasks that start once at startup and run for the lifetime of the runtime.",
+            "items": {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                    "type": {"type": "string"},
+                    "config": {"type": "object"}
+                }
+            }
+        },
+        "action_execution_mode": {
+            "type": "string",
+            "enum": ["concurrent", "sequential", "dependencies"]
+        },
+        "action_dependencies": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "array",
+                "items": {"type": "string"}
             }
         }
     },

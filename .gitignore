@@ -1,32 +1,13 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
+# Build artifacts
 build/
-dist/
-wheels/
-*.egg-info
-.ruff_cache/
-.pytest_cache/
 
-# Virtual environments
-.venv
-
-# Environment variables
-.env
-*.lock
-
-# IDE
-.vscode/
-
-# Debug files
-front_image.jpg
-turtlebot4_debug.jpg
-turtlebot.jpg
+# Claude Code
+CLAUDE.md
+.claude/
+LOCAL_CHANGES.md
 
 # Mac specific lint
 .DS_Store
-config/iris_ai.json
-launch.sh
 
 # AI models
 *.pt
@@ -37,8 +18,28 @@ logs/
 # Data files
 *.jsonl
 *.jpg
-/zenohdb
 /locations
+/traces
 
 # Mode system state files
 config/memory
+config/.runtime.json5
+config/cron_job/
+
+# Zenoh
+.zenoh-c/
+
+# onnxruntime + local ML models (see `make download-onnxruntime`, `make download-vad-model`)
+.onnxruntime/
+models/
+*.onnx
+
+# Test
+coverage.out
+
+# Memory
+/memory/
+
+# Config
+/config
+.env
